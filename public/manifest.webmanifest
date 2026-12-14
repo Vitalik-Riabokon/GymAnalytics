@@ -1,0 +1,15 @@
+{
+  "name": "ProgramAnalyrics — тренування",
+  "short_name": "Тренування",
+  "description": "Запис силових тренувань і аналітика навантаження",
+  "lang": "uk",
+  "start_url": "/log",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0619",
+  "theme_color": "#0b0619",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

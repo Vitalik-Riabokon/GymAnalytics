@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vanta Waves test</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      background: #000;
+      overflow: hidden;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      color: #fff;
+    }
+    #vanta {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+    }
+    .label {
+      position: fixed;
+      top: 24px;
+      left: 24px;
+      z-index: 10;
+      padding: 16px 22px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      backdrop-filter: blur(10px);
+      max-width: 360px;
+      line-height: 1.45;
+    }
+    .label h1 {
+      margin: 0 0 6px 0;
+      font-size: 18px;
+      letter-spacing: 0.04em;
+    }
+    .label p {
+      margin: 0;
+      font-size: 13px;
+      opacity: 0.78;
+    }
+    #status {
+      margin-top: 10px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      color: #6fffd4;
+    }
+    #status.err { color: #ff5cdc; }
+  </style>
+</head>
+<body>
+  <div id="vanta"></div>
+  <div class="label">
+    <h1>Vanta Waves · standalone</h1>
+    <p>Без React, без Vite. Якщо тут хвилі рухаються — у тебе все ок з браузером і WebGL. Якщо ні — проблема локальна (кеш, розширення, GPU).</p>
+    <div id="status">завантажую…</div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.waves.min.js"></script>
+  <script>
+    (function () {
+      const status = document.getElementById('status');
+      function fail(msg) {
+        status.textContent = 'FAIL · ' + msg;
+        status.classList.add('err');
+        console.error('[vanta-test]', msg);
+      }
+      try {
+        if (typeof THREE === 'undefined') return fail('THREE не завантажився з CDN');
+        if (typeof VANTA === 'undefined' || !VANTA.WAVES) return fail('VANTA.WAVES не завантажився з CDN');
+
+        const effect = VANTA.WAVES({
+          el: '#vanta',
+          mouseControls: true,
+          touchControls: true,
+          gyroControls: false,
+          minHeight: 200.00,
+          minWidth: 200.00,
+          scale: 1.00,
+          scaleMobile: 1.00,
+          color: 0x4f0088,
+          shininess: 27,
+          waveHeight: 22,
+          waveSpeed: 1.35,
+          zoom: 0.65
+        });
+
+        // Confirm canvas + animation loop alive
+        let frames = 0;
+        const startCount = performance.now();
+        function tick() {
+          frames++;
+          if (performance.now() - startCount < 1000) {
+            requestAnimationFrame(tick);
+          } else {
+            const fps = frames;
+            status.textContent = 'OK · ' + fps + ' fps · canvas ' +
+              (document.querySelector('#vanta canvas')?.width || '?') + 'x' +
+              (document.querySelector('#vanta canvas')?.height || '?');
+          }
+        }
+        requestAnimationFrame(tick);
+      } catch (e) {
+        fail(e.message || String(e));
+      }
+    })();
+  </script>
+</body>
+</html>

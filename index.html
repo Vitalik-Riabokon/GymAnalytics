@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0619" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Тренування" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>programanalyrics</title>
+    <style>
+      html, body { background: #0a0418; }
+      #vanta-bg {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 0;
+        pointer-events: none;
+      }
+      #vanta-bg canvas {
+        width: 100vw !important;
+        height: 100vh !important;
+        transform: translateZ(0);
+        will-change: transform;
+      }
+      #root { position: relative; z-index: 1; }
+    </style>
+  </head>
+  <body>
+    <div id="vanta-bg" aria-hidden="true"></div>
+    <div id="root"></div>
+
+    <script>
+      (function () {
+        const STORAGE_KEY = 'pa.bgEnabled';
+
+        function isEnabled() {
+          try {
+            // Default: OFF (так уникаємо фрізів на слабшому залізі)
+            return localStorage.getItem(STORAGE_KEY) === 'true';
+          } catch (e) {
+            return false;
+          }
+        }
+
+        // three.js + Vanta (~600 КБ) вантажимо лише коли фон увімкнено, а не на кожному
+        // відкритті сторінки — це критично для телефонів і екрана запису тренування.
+        const VANTA_SCRIPTS = [
+          'https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js',
+          'https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.waves.min.js',
+        ];
+        let vantaLoading = null;
+
+        function loadScript(src) {
+          return new Promise(function (resolve, reject) {
+            const el = document.createElement('script');
+            el.src = src;
+            el.onload = resolve;
+            el.onerror = reject;
+            document.head.appendChild(el);
+          });
+        }
+
+        function loadVanta() {
+          if (typeof VANTA !== 'undefined' && VANTA.WAVES) return Promise.resolve();
+          if (!vantaLoading) {
+            vantaLoading = VANTA_SCRIPTS.reduce(function (chain, src) {
+              return chain.then(function () { return loadScript(src); });
+            }, Promise.resolve());
+          }
+          return vantaLoading;
+        }
+
+        function spawnWhenReady() {
+          loadVanta()
+            .then(function () {
+              if (window.__isVantaBgEnabled() && !window.__vantaInstance) {
+                window.__vantaInstance = spawn();
+              }
+            })
+            .catch(function () { console.error('[vanta] CDN failed to load'); });
+        }
+
+        function spawn() {
+          if (typeof VANTA === 'undefined' || !VANTA.WAVES) {
+            console.error('[vanta] CDN failed to load');
+            return null;
+          }
+          const inst = VANTA.WAVES({
+            el: '#vanta-bg',
+            mouseControls: false,
+            touchControls: false,
+            gyroControls: false,
+            minHeight: 200.00,
+            minWidth: 200.00,
+            scale: 1.00,
+            scaleMobile: 1.00,
+            color: 0x4f0088,
+            shininess: 18,
+            waveHeight: 14,
+            waveSpeed: 0.75,
+            zoom: 0.92,
+          });
+          try {
+            if (inst && inst.renderer && typeof inst.renderer.setPixelRatio === 'function') {
+              inst.renderer.setPixelRatio(1);
+              if (typeof inst.resize === 'function') inst.resize();
+            }
+          } catch (e) {
+            console.warn('[vanta] pixelRatio cap failed', e);
+          }
+          return inst;
+        }
+
+        function destroy() {
+          const inst = window.__vantaInstance;
+          if (inst && typeof inst.destroy === 'function') {
+            try { inst.destroy(); } catch (e) { /* noop */ }
+          }
+          window.__vantaInstance = null;
+          const el = document.getElementById('vanta-bg');
+          if (el) el.style.display = 'none';
+        }
+
+        // Expose toggle API for React side
+        window.__enableVantaBg = function () {
+          try { localStorage.setItem(STORAGE_KEY, 'true'); } catch (e) {}
+          const el = document.getElementById('vanta-bg');
+          if (el) el.style.display = '';
+          if (!window.__vantaInstance) spawnWhenReady();
+        };
+        window.__disableVantaBg = function () {
+          try { localStorage.setItem(STORAGE_KEY, 'false'); } catch (e) {}
+          destroy();
+        };
+        window.__isVantaBgEnabled = isEnabled;
+
+        // Initial state
+        // На екрані запису тренування фон ніколи не вмикаємо
+        if (isEnabled() && !location.pathname.startsWith('/log')) {
+          spawnWhenReady();
+        } else {
+          const el = document.getElementById('vanta-bg');
+          if (el) el.style.display = 'none';
+        }
+      })();
+    </script>
+
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
