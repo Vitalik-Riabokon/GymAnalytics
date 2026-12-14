@@ -231,7 +231,7 @@ export function AppShell({
                 <circle cx="30" cy="14" r="3.5" stroke="#0e9e9e" strokeWidth="1.4" strokeOpacity="0.6" />
                 <path d="M28.5 14l1.2 1.2 2-2" stroke="#8aaa30" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              {!collapsed && <p className="brand-block__eyebrow">ProgramAnalyrics</p>}
+              {!collapsed && <p className="brand-block__eyebrow">GymAnalytics</p>}
             </div>
             {!collapsed && (
               <>

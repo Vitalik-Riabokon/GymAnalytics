@@ -1,4 +1,4 @@
-# ProgramAnalyrics
+# GymAnalytics
 
 Full-stack prototype for strength-training analytics.
 
@@ -109,3 +109,8 @@ npm run dev
 - Vite proxies `/api` to Fastify in dev mode
 - backend defaults to `postgresql://postgres:postgres@127.0.0.1:54329/programanalyrics`
 - if needed, copy `.env.example` to `.env` and override values
+
+## Дослідницька частина
+
+Контент дослідження (джерела, формули, моделі періодизації, roadmap) лежить у
+`src/domain/research/researchContent.ts`. Файли зі старого прототипу — у `docs/legacy-gymanalytics/`.
