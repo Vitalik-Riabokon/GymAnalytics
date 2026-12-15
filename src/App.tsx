@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/layout/AppShell';
 import { DataPipelinePage } from './pages/DataPipelinePage';
 import { LogPage } from './pages/log/LogPage';
+import { MethodologyPage } from './pages/MethodologyPage';
 import { OverviewPage } from './pages/OverviewPage';
 import { ProgramBuilderPage } from './pages/ProgramBuilderPage';
 import { RuleEnginePage } from './pages/RuleEnginePage';
@@ -55,6 +56,7 @@ function App() {
           <Route path="/rule-engine" element={<RuleEnginePage />} />
           <Route path="/taxonomy" element={<TaxonomyPage />} />
           <Route path="/pipeline" element={<DataPipelinePage />} />
+          <Route path="/methodology" element={<MethodologyPage />} />
           <Route path="*" element={<Navigate to="/overview" replace />} />
         </Routes>
       </AppShell>

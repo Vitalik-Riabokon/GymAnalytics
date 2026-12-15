@@ -115,6 +115,22 @@ const navGroups: NavGroup[] = [
       },
     ],
   },
+  {
+    id: 'reference',
+    label: 'Довідка',
+    pages: [
+      {
+        to: '/methodology',
+        label: 'Методологія',
+        icon: (
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" width="16" height="16">
+            <path d="M10 4.5C8.2 3.3 5.6 3 3 3.3v12.2c2.6-.3 5.2 0 7 1.2 1.8-1.2 4.4-1.5 7-1.2V3.3c-2.6-.3-5.2 0-7 1.2z" strokeLinejoin="round" />
+            <path d="M10 4.5v12.2" strokeLinecap="round" />
+          </svg>
+        ),
+      },
+    ],
+  },
 ];
 
 const allPages: NavPage[] = navGroups.flatMap((g) => g.pages);
