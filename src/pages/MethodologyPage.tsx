@@ -9,6 +9,7 @@ import {
   databaseEntities,
   finalRecommendations,
   formulasTable,
+  glossary,
   keyMetrics,
   periodizationModels,
   researchSources,
@@ -28,9 +29,9 @@ import {
 type Tone = 'positive' | 'watch' | 'warning' | 'neutral';
 
 const statusMeta: Record<ResearchMetric['status'], { label: string; tone: Tone }> = {
-  core: { label: 'Core', tone: 'positive' },
-  optional: { label: 'Optional', tone: 'watch' },
-  experimental: { label: 'Experimental', tone: 'warning' },
+  core: { label: 'Ядро', tone: 'positive' },
+  optional: { label: 'Додатково', tone: 'watch' },
+  experimental: { label: 'Експериментально', tone: 'warning' },
 };
 
 const evidenceMeta: Record<(typeof periodizationModels)[number]['evidence'], { label: string; tone: Tone }> = {
@@ -63,7 +64,7 @@ function SourceLinks({ ids }: { ids: string[] }) {
             href={source.url}
             target="_blank"
             rel="noreferrer"
-            title={source.title}
+            title={`${source.title} (${source.originalTitle})`}
           >
             {id}
           </a>
@@ -133,9 +134,9 @@ function MetricsTab() {
 
   const statusFilters: { id: 'all' | ResearchMetric['status']; label: string }[] = [
     { id: 'all', label: 'Усі' },
-    { id: 'core', label: 'Core' },
-    { id: 'optional', label: 'Optional' },
-    { id: 'experimental', label: 'Experimental' },
+    { id: 'core', label: 'Ядро' },
+    { id: 'optional', label: 'Додатково' },
+    { id: 'experimental', label: 'Експеримент' },
   ];
 
   return (
@@ -193,20 +194,29 @@ export function MethodologyPage() {
       label: 'Висновки',
       content: (
         <div className="method-stack">
-          <SectionCard title="Коротко про дослідження" eyebrow="Research summary">
+          <SectionCard title="Коротко про дослідження" eyebrow="Підсумок дослідження">
             <BulletList items={researchSummary} />
           </SectionCard>
-          <SectionCard title="Практичні рекомендації" eyebrow="Final recommendations" tone="positive">
+          <SectionCard title="Практичні рекомендації" eyebrow="Що з цього випливає" tone="positive">
             <BulletList items={finalRecommendations} />
           </SectionCard>
           <SectionCard title="Як читати позначки" eyebrow="Легенда">
             <dl className="method-fields">
-              <Field label="Core">Обов'язкове ядро аналітики: на цьому будуються рішення.</Field>
-              <Field label="Optional">Корисний додатковий сигнал, але не основа рішень.</Field>
-              <Field label="Experimental">Слабка доказовість або потрібне спеціальне обладнання.</Field>
+              <Field label="Ядро">Обов’язкова частина аналітики: на цьому будуються рішення.</Field>
+              <Field label="Додатково">Корисний додатковий сигнал, але не основа рішень.</Field>
+              <Field label="Експериментально">Слабка доказовість або потрібне спеціальне обладнання.</Field>
               <Field label="E / P / H">
                 У каталозі метрик застосунку: підтверджено дослідженнями / практикою / евристика.
               </Field>
+            </dl>
+          </SectionCard>
+          <SectionCard title="Скорочення й терміни" eyebrow="Словник" badge={String(glossary.length)}>
+            <dl className="method-fields method-glossary">
+              {glossary.map((item) => (
+                <Field key={item.term} label={item.term}>
+                  {item.meaning}
+                </Field>
+              ))}
             </dl>
           </SectionCard>
         </div>
@@ -342,10 +352,16 @@ export function MethodologyPage() {
               {databaseEntities.map((entity) => (
                 <article className="method-card" key={entity.entity}>
                   <header className="method-card__head">
-                    <h3 className="method-mono">{entity.entity}</h3>
+                    <h3>{entity.entity}</h3>
+                    {entity.tables.length === 0 ? <Badge tone="warning">Ще немає</Badge> : null}
                   </header>
-                  <p className="method-mono method-muted">{entity.fields}</p>
+                  <p className="method-muted">{entity.fields}</p>
                   <p>{entity.reason}</p>
+                  {entity.tables.length > 0 ? (
+                    <p className="method-muted">
+                      У застосунку: <span className="method-mono">{entity.tables.join(', ')}</span>
+                    </p>
+                  ) : null}
                 </article>
               ))}
             </div>
@@ -355,18 +371,18 @@ export function MethodologyPage() {
     },
     {
       id: 'mvp',
-      label: 'MVP',
+      label: "MVP",
       content: (
         <div className="method-stack">
           <div className="method-grid">
-            <SectionCard title="Core" eyebrow="Ядро" tone="positive" badge={String(coreVsOptional.core.length)}>
+            <SectionCard title="Ядро" eyebrow="Обов’язково" tone="positive" badge={String(coreVsOptional.core.length)}>
               <BulletList items={coreVsOptional.core} />
             </SectionCard>
-            <SectionCard title="Optional" eyebrow="Додатково" tone="warning" badge={String(coreVsOptional.optional.length)}>
+            <SectionCard title="Додатково" eyebrow="Корисно, але не основа" tone="warning" badge={String(coreVsOptional.optional.length)}>
               <BulletList items={coreVsOptional.optional} />
             </SectionCard>
             <SectionCard
-              title="Experimental"
+              title="Експериментально"
               eyebrow="Не для рішень"
               tone="critical"
               badge={String(coreVsOptional.experimental.length)}
@@ -375,10 +391,10 @@ export function MethodologyPage() {
             </SectionCard>
           </div>
           <div className="method-grid">
-            <SectionCard title="Що входить у MVP" eyebrow="Roadmap · зараз">
+            <SectionCard title="Що входить у MVP" eyebrow="Дорожня карта · зараз">
               <BulletList items={roadmap.mvp} />
             </SectionCard>
-            <SectionCard title="Що далі" eyebrow="Roadmap · наступні кроки">
+            <SectionCard title="Що далі" eyebrow="Дорожня карта · далі">
               <BulletList items={roadmap.next} />
             </SectionCard>
           </div>
@@ -399,8 +415,9 @@ export function MethodologyPage() {
                 </a>
                 <Badge tone="neutral">{sourceTypeLabel[source.type]}</Badge>
               </header>
+              <p>{source.note}</p>
               <p className="method-muted">
-                <span className="method-mono">{source.id}</span> · {source.note}
+                <span className="method-mono">{source.id}</span> · оригінал: <i lang="en">{source.originalTitle}</i>
               </p>
             </li>
           ))}
